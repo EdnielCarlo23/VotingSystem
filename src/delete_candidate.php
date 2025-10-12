@@ -57,6 +57,13 @@ try {
         }
     }
     
+    // 4. DELETE associated votes
+    $stmt = $conn->prepare("DELETE FROM votes WHERE candidate_id = ?");
+    $stmt->bind_param("i", $candidate_id);
+    if (!$stmt->execute()) {
+        throw new Exception("Failed to delete associated votes: " . $stmt->error);
+    }
+
     // Commit the transaction
     $conn->commit();
     

@@ -456,7 +456,7 @@
         
             <div class="header-top">
                 <div class="logo-section">
-                    <img id="logo" src="/dev/src/img/logo.png" alt="STI Logo">
+                    <img id="logo" src="/STI VOTING SYSTEM/src/img/logo.png" alt="STI Logo">
                     <span>STI Voting System</span>
                 </div>
 

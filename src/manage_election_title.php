@@ -7,9 +7,7 @@ if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== tru
 }
 
 include('header.php');
-// IMPORTANT: Include database connection
-include('database.php'); // Assuming database.php is one directory up
-
+include('database.php'); 
 // ==========================================================
 // MESSAGE HANDLING
 // ==========================================================
@@ -29,7 +27,7 @@ if (isset($_SESSION['success_message'])) {
 
 
 // ==========================================================
-// PHP LOGIC: Fetch Existing Election Titles for the Table
+// Fetch Existing Election Titles for the Table
 // ==========================================================
 $election_titles = [];
 // Assuming your election table is named 'election' and has columns: election_id, title, start_date, end_date

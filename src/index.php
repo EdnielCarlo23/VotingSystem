@@ -18,7 +18,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($username) || empty($password)) {
         $login_error_message = 'Please enter both username and password.';
     } else {
-
         // Only check user_ID and password
         $sql = "SELECT user_ID, password FROM users WHERE username = ?"; 
         $stmt = $conn->prepare($sql);
@@ -65,7 +64,6 @@ $show_modal = !empty($login_error_message);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Keep all your original CSS exactly as it was */
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Inter', sans-serif; background-color: #ffffff; color: #1a202c; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
         ::-webkit-scrollbar { width: 8px; }
@@ -106,6 +104,36 @@ $show_modal = !empty($login_error_message);
         .modal-content a { color: #2B5EA8; font-size: 0.875rem; text-decoration: none; transition: text-decoration 0.3s ease; }
         .modal-content a:hover { text-decoration: underline; }
         .error-message { color: #e53e3e; font-size: 0.875rem; font-weight: 500; margin-top: -1.5rem; margin-bottom: 1.5rem; text-align: center; display: block; }
+        
+        /* ----------------------------------------------------------- */
+        /* --- CORRECTED CSS FOR PASSWORD ICON ALIGNMENT AND MARGINS --- */
+        /* ----------------------------------------------------------- */
+        .password-container { 
+            position: relative; 
+            display: block; 
+            /* FIX: Ensure container takes full width of the form parent */
+            width: 100%; 
+            margin-bottom: 2rem; 
+        }
+        
+        /* FIX: Ensure the input inside the container takes 100% of the container width */
+        .password-container input {
+            width: 100%; 
+            margin-bottom: 0; 
+            padding-right: 40px; /* Make space for the icon */
+        }
+        
+        /* ADJUSTMENT: Icon positioning for better vertical alignment (14px works well here) */
+        .toggle-password { 
+            position: absolute; 
+            right: 10px; 
+            top: 14px; 
+            cursor: pointer; 
+            font-size: 1.0em; 
+            z-index: 10; 
+        }
+        /* ----------------------------------------------------------- */
+        
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
@@ -113,7 +141,7 @@ $show_modal = !empty($login_error_message);
 
     <nav class="navbar">
         <div class="Logo-Container" style="display:flex; align-items:center; gap:15px;">
-            <img src="/dev/src/img/logo.png" alt="school-logo" style="height:50px; width:50px; border-radius:15px;">
+            <img src="/STI VOTING SYSTEM/src/img/logo.png" alt="school-logo" style="height:50px; width:50px; border-radius:15px;">
             <div class="logo">STI Voting System</div>
         </div>
         <div class="btn-container">
@@ -141,9 +169,12 @@ $show_modal = !empty($login_error_message);
             <form action="index.php" method="post">
                 <label for="username">Username</label>
                 <input type="text" id="username" name="username" placeholder="Enter username" value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username']) : ''; ?>">
-                
+
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" placeholder="Enter password">
+                <div class="password-container">
+                    <input type="password" id="password" name="password" placeholder="Enter password">
+                    <span class="toggle-password" id="togglePassword">👀</span>
+                </div>
                 
                 <?php if (!empty($login_error_message)): ?>
                     <span class="error-message"><?php echo htmlspecialchars($login_error_message); ?></span>
@@ -154,7 +185,6 @@ $show_modal = !empty($login_error_message);
             </form>
         </div>
     </div>
-
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const loginBtn = document.getElementById('LoginBtn');
@@ -169,6 +199,24 @@ $show_modal = !empty($login_error_message);
             <?php if ($show_modal): ?>
                 modal.style.display = 'flex';
             <?php endif; ?>
+            
+            // Simplified JavaScript for the password toggle functionality
+            const togglePassword = document.getElementById('togglePassword');
+            const password = document.getElementById('password');
+
+            if (togglePassword && password) {
+                togglePassword.addEventListener('click', function () {
+    
+                    if (password.type === 'password') {
+                        password.type = 'text';
+                        this.textContent = '👁️'; 
+                    } else {
+                        password.type = 'password';
+                        this.textContent = '👀'; 
+                    }
+                    
+                });
+            }
         });
     </script>
 

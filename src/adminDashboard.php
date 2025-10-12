@@ -134,7 +134,7 @@
 
             <div class="card card-purple">
                 <div class="card-icon"><i class="fas fa-user-tie"></i></div>
-                <h2>0</h2>
+                <h2><?php echo $total_candidates; ?></h2>
                 <p>Total Candidates</p>
                 <a href="manageCandidates.php" class="card-btn">Manage</a>
             </div>

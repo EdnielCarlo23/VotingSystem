@@ -1,22 +1,23 @@
 <?php
-    session_start();
+session_start();
 
-    if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
-        header('Location: adminLogin.php');
-        exit();
-    }
+if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
+    header('Location: adminLogin.php');
+    exit();
+}
 
-    include('database.php'); 
-    include('header.php'); 
-    
-    $message = '';
-    
-    $election_id = 0;
-    $latest_election_query = "SELECT election_id FROM election ORDER BY election_id DESC LIMIT 1";
-    $latest_election_result = $conn->query($latest_election_query);
-    if ($latest_election_result && $latest_election_result->num_rows > 0) {
-        $election_id = $latest_election_result->fetch_assoc()['election_id'];
-    }
+include('database.php');
+include('header.php');
+
+$message = '';
+
+$election_id = 0;
+$latestElectionQuery = "SELECT election_id FROM election ORDER BY election_id DESC LIMIT 1";
+$latestElectionResult = $conn->query($latestElectionQuery);
+
+if ($latestElectionResult && $latestElectionResult->num_rows > 0) {
+    $election_id = $latestElectionResult->fetch_assoc()['election_id'];
+}
 
     $results_released = 0; 
     $total_votes_cast = 0;
@@ -41,9 +42,7 @@
         $stmt->close();
     }
 
-    // ----------------------------------------------------------------------
-    // --- FETCH CURRENT STATUS FROM ELECTION TABLE ---
-    // ----------------------------------------------------------------------
+
     if ($election_id > 0) {
         $status_query = "SELECT results_released FROM election WHERE election_id = ?";
         $stmt_status = $conn->prepare($status_query);
@@ -57,10 +56,6 @@
         $stmt_status->close();
     }
 
-    // ----------------------------------------------------------------------
-    // --- FETCH LIVE RESULTS (COUNTING FROM 'votes' TABLE) ---
-    // --- CORRECTED SQL to JOIN 'candidate' and 'votes' tables ---
-    // ----------------------------------------------------------------------
     $results_query = "
         SELECT
             c.position AS position_name, 
@@ -73,16 +68,16 @@
         ORDER BY c.position ASC, vote_count DESC
     ";
     
-    $results_list_object = $conn->query($results_query); // Stored as object for iteration
-    
-    $results_list = false; // Initialize to false for checking later
-    if ($results_list_object) {
-        // Fetch all results into an array for easy processing
-        $results_list = $results_list_object->fetch_all(MYSQLI_ASSOC);
+    // Execute and collect results
+    $resultsListObject = $conn->query($results_query);
+
+    $resultsList = false; // will hold array of rows or false
+    if ($resultsListObject) {
+        $resultsList = $resultsListObject->fetch_all(MYSQLI_ASSOC);
     }
-    
+
     // Basic error check for SQL query
-    if ($results_list_object === false) {
+    if ($resultsListObject === false) {
         error_log("SQL Error: " . $conn->error);
         $message = "❌ Database Error: Could not retrieve results. Check your SQL query structure. MySQL Error: " . $conn->error;
     }
@@ -91,12 +86,11 @@
     // ----------------------------------------------------------------------
     // --- CALCULATE TOTAL VOTES CAST (Count rows in 'votes' table) ---
     // ----------------------------------------------------------------------
-    // Total votes cast is simply the count of all rows in the votes table
-    $votes_query = "SELECT COUNT(vote_id) AS total_votes FROM votes"; 
-    $votes_result = $conn->query($votes_query);
+    $votesQuery = "SELECT COUNT(vote_id) AS total_votes FROM votes";
+    $votesResult = $conn->query($votesQuery);
 
-    if ($votes_result && $votes_result->num_rows > 0) {
-        $total_votes_cast = $votes_result->fetch_assoc()['total_votes'] ?? 0;
+    if ($votesResult && $votesResult->num_rows > 0) {
+        $total_votes_cast = $votesResult->fetch_assoc()['total_votes'] ?? 0;
     }
 
     $conn->close();
@@ -179,6 +173,18 @@
             font-size: 1.05rem;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
+        /* Icon-only variant for compact action buttons */
+        .icon-only-btn {
+            padding: 12px; 
+            width: 56px;
+            height: 56px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+        /* Remove extra margin when using inline SVG/icons */
+        .release-btn i, .retract-btn i { margin-right: 0; }
         .release-btn { background-color: #3498db; } 
         .retract-btn { background-color: #e74c3c; } 
         .release-btn:hover { background-color: #2980b9; transform: translateY(-1px); }
@@ -297,12 +303,22 @@
             
             <form method="POST">
                 <?php if ($results_released == 1): ?>
-                    <button type="submit" name="release_results" value="retract" class="retract-btn">
-                        <i class="fas fa-eye-slash"></i> Hide Results
+                    <button type="submit" name="release_results" value="retract" class="retract-btn icon-only-btn" title="Hide results" aria-label="Hide results">
+                        <!-- Eye-slash SVG (icon-only) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-5 0-9.27-3.11-11-7a11 11 0 0 1 4.35-5.03"></path>
+                            <path d="M1 1l22 22"></path>
+                            <path d="M9.53 9.53A3 3 0 0 0 14.47 14.47"></path>
+                            <path d="M15 12a3 3 0 0 0-3-3"></path>
+                        </svg>
                     </button>
                 <?php else: ?>
-                    <button type="submit" name="release_results" value="release" class="release-btn">
-                        <i class="fas fa-bullhorn"></i> Release Final Results Now
+                    <button type="submit" name="release_results" value="release" class="release-btn icon-only-btn" title="Release final results" aria-label="Release final results">
+                        <!-- Bullhorn / megaphone SVG (icon-only) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            <path d="M3 11v2a2 2 0 0 0 2 2h3l6 3V6L8 9H5a2 2 0 0 0-2 2z"></path>
+                            <path d="M19 7a4 4 0 0 1 0 10"></path>
+                        </svg>
                     </button>
                 <?php endif; ?>
             </form>
@@ -320,10 +336,9 @@
                 </thead>
                 <tbody>
                     <?php 
-                    if ($results_list && count($results_list) > 0): 
-                        // Use a temporary variable to track the current position for visual grouping
+                    if ($resultsList && count($resultsList) > 0): 
                         $current_position = null; 
-                        foreach($results_list as $row): 
+                        foreach($resultsList as $row): 
                             // Add a separator row if the position changes
                             if ($current_position !== null && $current_position !== $row['position_name']) {
                                 echo '<tr class="position-separator"><td colspan="3"></td></tr>';
@@ -347,6 +362,8 @@
             <div class="total-votes-container">
                 <h2>Total Votes Cast: <span class="total-votes"><?php echo $total_votes_cast; ?></span></h2>
             </div>
+
+            <div></div>
         </div>
     </div>
 
