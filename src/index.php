@@ -70,21 +70,29 @@ $show_modal = !empty($login_error_message);
         ::-webkit-scrollbar-track { background: #2b2f3a; border-radius: 10px; }
         ::-webkit-scrollbar-thumb { background: #4a5568; border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: #5a6578; }
+
         .navbar { height: 70px; background: #010a24ff; padding: 1rem 1.5rem 1rem 1rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .navbar a { text-decoration: none; }
         .navbar li { list-style: none; }
+
         .logo { color: #ffffffff; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.05em; }
+
         .menu-items { display: flex; align-items: center; gap: 1.5rem; }
         .menu-items a { color: #d1d5db; transition: color 200ms ease-in-out; }
         .menu-items a:hover { color: #ffffff; }
+
         .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: hidden; }
+
         .hero-section { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; background-color: beige; color: #1a202c; min-height: 100vh; }
+        
         .text-column { max-width: 50%; text-align: center; margin-bottom: 2rem; padding-right: 0; }
         .text-column h1 { font-size: 3rem; font-weight: 800; line-height: 1.25; margin-bottom: 1rem; }
         .text-column p { font-size: 1.25rem; font-weight: 300; margin-bottom: 2rem; }
         .animation-column { width: 100%; display: flex; align-items: center; justify-content: center; }
+        
         #LoginBtn { background: #FEE100; color: #000080; height: 40px; font-weight: bold; font-size: 1rem; width: 120px; border: none; padding: 10px; border-radius: 10px; transition: background 0.3s ease, color 0.4s ease-in; }
         #LoginBtn:hover { color: white; background: #000080; }
+        
         @media (min-width: 768px) {
             .hero-section { flex-direction: row; padding: 3rem; }
             .text-column { width: 50%; text-align: left; margin-bottom: 0; padding-right: 3rem; }
@@ -105,25 +113,19 @@ $show_modal = !empty($login_error_message);
         .modal-content a:hover { text-decoration: underline; }
         .error-message { color: #e53e3e; font-size: 0.875rem; font-weight: 500; margin-top: -1.5rem; margin-bottom: 1.5rem; text-align: center; display: block; }
         
-        /* ----------------------------------------------------------- */
-        /* --- CORRECTED CSS FOR PASSWORD ICON ALIGNMENT AND MARGINS --- */
-        /* ----------------------------------------------------------- */
         .password-container { 
             position: relative; 
             display: block; 
-            /* FIX: Ensure container takes full width of the form parent */
             width: 100%; 
             margin-bottom: 2rem; 
         }
         
-        /* FIX: Ensure the input inside the container takes 100% of the container width */
         .password-container input {
             width: 100%; 
             margin-bottom: 0; 
-            padding-right: 40px; /* Make space for the icon */
+            padding-right: 40px;
         }
         
-        /* ADJUSTMENT: Icon positioning for better vertical alignment (14px works well here) */
         .toggle-password { 
             position: absolute; 
             right: 10px; 
@@ -132,7 +134,7 @@ $show_modal = !empty($login_error_message);
             font-size: 1.0em; 
             z-index: 10; 
         }
-        /* ----------------------------------------------------------- */
+        
         
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
     </style>
@@ -185,6 +187,7 @@ $show_modal = !empty($login_error_message);
             </form>
         </div>
     </div>
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const loginBtn = document.getElementById('LoginBtn');
@@ -200,7 +203,7 @@ $show_modal = !empty($login_error_message);
                 modal.style.display = 'flex';
             <?php endif; ?>
             
-            // Simplified JavaScript for the password toggle functionality
+            // password toggle functionality
             const togglePassword = document.getElementById('togglePassword');
             const password = document.getElementById('password');
 

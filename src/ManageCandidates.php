@@ -76,7 +76,6 @@ if ($result) {
             align-items: center;
         }
 
-        /* --- Table Scroll Styles --- */
         .candidates-scroll-container {
             max-height: 400px; 
             overflow-y: auto;  
@@ -151,7 +150,6 @@ if ($result) {
             font-weight: 500;
         }
 
-        /* --- Message Styles --- */
         .alert {
             padding: 15px;
             margin-bottom: 20px;

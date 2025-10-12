@@ -59,6 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (isset($conn) && !isset($conn->connect_error)) {
     $conn->close();
 }
+
 ?>
 
 <!DOCTYPE html>

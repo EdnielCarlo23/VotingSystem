@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-// 1. Authentication Check
+// Authentication Check
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
     header('Location: adminLogin.php');
     exit();
@@ -19,7 +19,7 @@ if ($election_id === 0) {
     exit();
 }
 
-// 2. Fetch Existing Data
+// Fetch Existing Data
 $stmt = $conn->prepare("SELECT election_id, title, start_date, end_date FROM election WHERE election_id = ?");
 $stmt->bind_param("i", $election_id);
 $stmt->execute();

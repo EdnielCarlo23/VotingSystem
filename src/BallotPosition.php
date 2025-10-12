@@ -37,18 +37,15 @@ if (isset($_SESSION['success_message'])) {
 $username = $_SESSION['username'];
 $user_id = $_SESSION['user_id'] ?? null; 
 
-// --- Fetch User Info ---
+// --- Fetch User Info and Check Voted Status ---
 if (!$user_id) {
     $_SESSION['error_message'] = "User ID not found. Please log in again.";
     header("Location: index.php");
     exit();
 }
 
-// Check for existing user status and redirect if already voted (using voted_status)
-$user_has_voted = false; // Initialize the primary status variable
-
-// Check the definitive user status from the 'users' table
-// *** FIX IMPLEMENTED HERE: Using 'voted_status' ***
+// Check for existing user status (voted_status = 1 means they have submitted their ballot)
+$user_has_voted = false; 
 $status_query = "SELECT voted_status FROM users WHERE user_id = ?";
 $status_stmt = $conn->prepare($status_query);
 
@@ -60,10 +57,8 @@ if ($status_stmt) {
     if ($status_row = $status_result->fetch_assoc()) {
         if ((int)$status_row['voted_status'] === 1) {
             $user_has_voted = true;
-            // Immediate redirection for voted users
-            $_SESSION['info_message'] = "You have already cast your vote for this election. If you need to change your vote, please contact the administrator.";
-            header("Location: VoteCompleted.php"); // Assuming you have a "Vote Completed" page
-            exit();
+        } else {
+            $user_has_voted = false;
         }
     }
     $status_stmt->close();
@@ -72,6 +67,7 @@ if ($status_stmt) {
 }
 
 
+// Fetch display user details
 $sql = "SELECT firstname, lastname, profile_pic FROM users WHERE username = ?";
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("s", $username); 
@@ -84,11 +80,12 @@ if ($user_result->num_rows === 1) {
     $lastname = $user['lastname'];
     $profile_pic_filename = $user['profile_pic'];
     
+    // Construct the path for the profile picture
     $profile_pic = !empty($profile_pic_filename) ? $web_upload_path . htmlspecialchars($profile_pic_filename) : null;
     $status = "Online";
     $fullname = $firstname . " " . $lastname;
 } else {
-    // Should not happen if check at start is correct, but safe fallback
+    // If user details fail to load, force logout
     $fullname = "Guest";
     session_destroy();
     header("Location: index.php");
@@ -122,8 +119,7 @@ if ($candidate_result) {
 
 $total_positions = count($candidates_by_position);
 
-// --- Fetch User's Current Votes (Only if they haven't been marked as fully voted) ---
-// This part is now mainly for pre-filling the ballot if the user is interrupted mid-vote.
+// --- Fetch User's Current Votes (For pre-filling if user has not yet submitted) ---
 $voted_candidates = [];
 if (!$user_has_voted && $user_id) {
     $voted_query = "
@@ -145,16 +141,8 @@ if (!$user_has_voted && $user_id) {
     }
 }
 
-
-// The detailed 'full ballot' check is less critical now, but kept for partial vote tracking:
-$voted_count = count($voted_candidates);
-// If $user_has_voted is true (from the initial 'users' table check), we keep it true.
-// Otherwise, we check if they completed a full ballot based on recorded votes.
-if (!$user_has_voted) {
-    $user_has_voted = ($voted_count >= $total_positions) && $total_positions > 0;
-}
-
-if ($conn) $conn->close(); // Close DB connection now that all queries are done
+// Close DB connection now that all queries are done
+if ($conn) $conn->close(); 
 ?>
 
 <!DOCTYPE html>
@@ -231,8 +219,7 @@ if ($conn) $conn->close(); // Close DB connection now that all queries are done
         .page-header { margin-bottom: 40px; }
         .page-title { font-size: 2.5rem; font-weight: 700; color: var(--text-dark); margin-top: 0; margin-bottom: 5px; }
         .page-subtitle { color: #7F8C8D; font-size: 1.1rem; }
-
-        /* --- Position Section Card --- */
+        
         .position-section {
             background-color: #ffffff; border-radius: 12px; box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
             margin-bottom: 35px; padding: 30px;
@@ -243,7 +230,6 @@ if ($conn) $conn->close(); // Close DB connection now that all queries are done
         }
         .position-title i { margin-right: 12px; color: var(--primary-purple); }
 
-        /* --- Candidate Card Redesign --- */
         .candidate-card-wrapper { display: flex; flex-direction: column; gap: 15px; }
         .candidate-card {
             display: flex; align-items: center; padding: 15px 20px; border-radius: 10px;
@@ -252,7 +238,6 @@ if ($conn) $conn->close(); // Close DB connection now that all queries are done
         }
         .candidate-card:hover { border-color: #ccc; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05); }
 
-        /* Highlight state for selected candidate */
         .candidate-card.selected {
             border-color: var(--primary-purple); background-color: var(--light-purple);
             box-shadow: 0 0 15px rgba(138, 43, 226, 0.2); transform: translateY(-2px);
@@ -267,7 +252,6 @@ if ($conn) $conn->close(); // Close DB connection now that all queries are done
         }
         .candidate-card.selected .candidate-thumb { border-color: var(--primary-purple); }
 
-        /* Custom Checkmark/Indicator */
         .custom-radio {
             width: 20px; height: 20px; border: 2px solid #AAA; border-radius: 50%;
             margin-right: 15px; transition: all 0.2s; display: flex;
@@ -279,11 +263,9 @@ if ($conn) $conn->close(); // Close DB connection now that all queries are done
         }
         .candidate-card.selected .custom-radio { border-color: var(--primary-purple); background-color: var(--primary-purple); }
         .candidate-card.selected .custom-radio::after { opacity: 1; transform: scale(1); background: white; }
-        
-        /* Hidden Radio Button (Kept visibility: hidden for accessibility/form submission) */
+
         .candidate-card input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
         
-        /* Action Button Group */
         .button-group {
             margin-top: 40px; padding: 20px 0; text-align: center; display: flex;
             justify-content: center; gap: 20px; background-color: #ffffff;
@@ -301,7 +283,6 @@ if ($conn) $conn->close(); // Close DB connection now that all queries are done
         .btn:disabled { background-color: #bdc3c7; cursor: not-allowed; box-shadow: none; transform: none; }
         .btn i { margin-right: 8px; }
 
-        /* --- System Message/Alert Styles --- */
         .alert {
             position: relative; padding: 15px; border-radius: 8px; margin-bottom: 20px;
             font-weight: 500; display: flex; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05);
@@ -311,14 +292,12 @@ if ($conn) $conn->close(); // Close DB connection now that all queries are done
         .alert.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
         .alert.info { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
 
-        /* --- Already Voted Message --- */
         .already-voted-msg {
             padding: 40px; background-color: var(--light-purple); border: 2px dashed var(--primary-purple);
             border-radius: 12px; text-align: center; font-size: 1.3rem; color: var(--primary-purple);
             font-weight: 600; margin: 20px 0 40px; box-shadow: 0 4px 10px rgba(138, 43, 226, 0.1);
         }
         
-        /* --- Custom UI for Alerts and Confirmations --- */
         .mock-alert {
             position: fixed; top: 20px; right: 20px; padding: 1rem; border-radius: 8px; 
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); 
@@ -438,70 +417,72 @@ if ($conn) $conn->close(); // Close DB connection now that all queries are done
                             Your vote is recorded and cannot be changed.
                         </p>
                     </div>
-                <?php endif; ?>
+                <?php else: // START of the conditional display for the ballot ?>
 
-                <?php if ($candidates_exist): ?>
-                    <?php foreach ($candidates_by_position as $position => $candidates): ?>
-                        <div class="position-section">
-                            <h2 class="position-title"><i class="fas fa-user-tie"></i> <?php echo $position; ?></h2>
-                            
-                            <div class="candidate-card-wrapper">
-                                <?php foreach ($candidates as $candidate): ?>
-                                    <?php
-                                        $candidate_id = $candidate['candidate_id'];
-                                        // Check if this specific candidate_id is the one voted for this position
-                                        $is_voted = isset($voted_candidates[$position]) && $voted_candidates[$position] == $candidate_id;
-                                        $candidate_card_class = $is_voted ? 'candidate-card selected' : 'candidate-card';
-                                        $radio_checked = $is_voted ? 'checked' : '';
-                                        
-                                        // Generate name attribute with underscores instead of spaces
-                                        $radio_name = 'position_' . str_replace(' ', '_', $position);
-                                    ?>
-                                    <label 
-                                        for="candidate_<?php echo $candidate_id; ?>" 
-                                        class="<?php echo $candidate_card_class; ?>"
-                                    >
-                                        <div class="custom-radio"></div>
-                                        <img 
-                                            src="<?php echo htmlspecialchars($candidate['picture_path']); ?>" 
-                                            alt="<?php echo htmlspecialchars($candidate['name']); ?>" 
-                                            class="candidate-thumb"
-                                            onerror="this.onerror=null; this.src='https://placehold.co/55x55/CCCCCC/333333?text=N/A'"
+                    <?php if ($candidates_exist): ?>
+                        <?php foreach ($candidates_by_position as $position => $candidates): ?>
+                            <div class="position-section">
+                                <h2 class="position-title"><i class="fas fa-user-tie"></i> <?php echo $position; ?></h2>
+                                
+                                <div class="candidate-card-wrapper">
+                                    <?php foreach ($candidates as $candidate): ?>
+                                        <?php
+                                            $candidate_id = $candidate['candidate_id'];
+                                            // Check if this specific candidate_id is the one voted for this position
+                                            $is_voted = isset($voted_candidates[$position]) && $voted_candidates[$position] == $candidate_id;
+                                            $candidate_card_class = $is_voted ? 'candidate-card selected' : 'candidate-card';
+                                            $radio_checked = $is_voted ? 'checked' : '';
+                                            
+                                            // Generate name attribute with underscores instead of spaces
+                                            $radio_name = 'position_' . str_replace(' ', '_', $position);
+                                        ?>
+                                        <label 
+                                            for="candidate_<?php echo $candidate_id; ?>" 
+                                            class="<?php echo $candidate_card_class; ?>"
                                         >
-                                        
-                                        <div class="candidate-info-details">
-                                            <strong><?php echo htmlspecialchars($candidate['name']); ?></strong>
-                                        </div>
-                                        
-                                        <input 
-                                            type="radio" 
-                                            name="<?php echo $radio_name; ?>" 
-                                            id="candidate_<?php echo $candidate_id; ?>" 
-                                            value="<?php echo $candidate_id; ?>"
-                                            required 
-                                            onchange="highlightCard(this)"
-                                            <?php echo $user_has_voted ? 'disabled' : ''; // Disable voting if already voted ?>
-                                            <?php echo $radio_checked; ?>
-                                        >
-                                    </label>
-                                <?php endforeach; ?>
+                                            <div class="custom-radio"></div>
+                                            <img 
+                                                src="<?php echo htmlspecialchars($candidate['picture_path']); ?>" 
+                                                alt="<?php echo htmlspecialchars($candidate['name']); ?>" 
+                                                class="candidate-thumb"
+                                                onerror="this.onerror=null; this.src='https://placehold.co/55x55/CCCCCC/333333?text=N/A'"
+                                            >
+                                            
+                                            <div class="candidate-info-details">
+                                                <strong><?php echo htmlspecialchars($candidate['name']); ?></strong>
+                                            </div>
+                                            
+                                            <input 
+                                                type="radio" 
+                                                name="<?php echo $radio_name; ?>" 
+                                                id="candidate_<?php echo $candidate_id; ?>" 
+                                                value="<?php echo $candidate_id; ?>"
+                                                required 
+                                                onchange="highlightCard(this)"
+                                                <?php echo $radio_checked; ?>
+                                            >
+                                        </label>
+                                    <?php endforeach; ?>
+                                </div>
+                                
+                                <input type="hidden" name="position_count" value="<?php echo $total_positions; ?>">
                             </div>
+                            
+                        <?php endforeach; ?>
+                        
+                        <div class="button-group">
+                            <button type="submit" class="btn btn-submit">
+                                <i class="fas fa-check"></i> Submit Ballot
+                            </button>
                         </div>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <div class="alert info">
-                        <i class="fas fa-info-circle"></i> **No candidates have been posted yet.**
-                    </div>
-                <?php endif; ?>
-                
-                <?php if ($candidates_exist && !$user_has_voted): ?>
-                    <div class="button-group">
-                        <button type="submit" class="btn btn-submit">
-                            <i class="fas fa-check"></i> Submit Ballot
-                        </button>
 
-                    </div>
-                <?php endif; ?>
+                    <?php else: ?>
+                        <div class="alert info">
+                            <i class="fas fa-info-circle"></i> **No candidates have been posted yet.**
+                        </div>
+                    <?php endif; ?>
+
+                <?php endif; // END of the conditional display for the ballot ?>
             </div>
         </form>
     </main>
@@ -599,8 +580,9 @@ if ($conn) $conn->close(); // Close DB connection now that all queries are done
         }
         
         function validateBallot() {
-            if (document.querySelector('.btn-submit').disabled) {
-                alertUser('info', "You have already cast your vote and cannot submit again.");
+            const submitBtn = document.querySelector('.btn-submit');
+            if (!submitBtn) {
+                alertUser('info', "The voting period may be over or you have already submitted your vote.");
                 return;
             }
 
@@ -629,7 +611,7 @@ if ($conn) $conn->close(); // Close DB connection now that all queries are done
             }
         }
 
-        // Initial highlights on page load if user has already voted
+        // Initial highlights on page load if user has already selected candidates
         document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('input[type="radio"]:checked').forEach(radio => {
                 highlightCard(radio);

@@ -12,7 +12,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $name = $_POST['name'] ?? null;
     $position = $_POST['position'] ?? null;
     
-    // Simple validation (you should add more robust checks)
+    // checks if election id,name,position and candidate_picture is empty and return an error message
     if (empty($election_id) || empty($name) || empty($position) || !isset($_FILES['candidate_picture'])) {
         $error_message = "All fields and the picture are required.";
     } else {
@@ -69,7 +69,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 }
 include('header.php');
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -78,20 +77,18 @@ include('header.php');
     <title>Create Candidate - STI Voting System</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
-        /* Base styles from dashboard for consistency */
+     
         body {
             font-family: 'Poppins', sans-serif;
-            background-color: #f4f6f9; /* Light gray background from dashboard */
+            background-color: #f4f6f9; 
             margin: 0;
             padding: 0;
         }
         
-        /* Main Content Area */
         .container {
             padding: 40px 20px;
         }
         
-        /* Message Alert Styling */
         .alert {
             max-width: 600px;
             margin: 10px auto 20px auto;
@@ -110,27 +107,24 @@ include('header.php');
             border: 1px solid #f5c6cb;
         }
         
-        /* Card container for the form (using the dashboard's .card style) */
         .form-card {
             max-width: 600px; 
             margin: 0 auto; 
             background: #fff;
             padding: 30px;
             border-radius: 12px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.08); /* Consistent shadow */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08); 
         }
         
-        /* Form Heading - Matching the overall dashboard's professional look */
         .content-heading {
-            color: #1a2a40; /* Darker text for titles */
+            color: #1a2a40;
             font-size: 1.8rem;
             margin-bottom: 25px;
             padding-bottom: 10px;
-            border-bottom: 1px solid #eee; /* Separator line */
+            border-bottom: 1px solid #eee; 
             text-align: left;
         }
 
-        /* Form Groups and Labels */
         .form-group {
             margin-bottom: 20px;
         }
@@ -141,7 +135,6 @@ include('header.php');
             color: #495057;
         }
 
-        /* Inputs, Selects, and Files */
         input[type="text"],
         input[type="number"],
         input[type="file"] {
@@ -154,14 +147,12 @@ include('header.php');
             transition: border-color 0.2s;
         }
         
-        /* Focus state using the dashboard's blue color */
         input:focus {
             border-color: #3498db; 
             outline: none;
             box-shadow: 0 0 5px rgba(52, 152, 219, 0.5); 
         }
 
-        /* File input specific styling */
         input[type="file"] {
              padding-top: 8px;
              padding-bottom: 8px;
@@ -174,7 +165,6 @@ include('header.php');
             display: block;
         }
 
-        /* Action Buttons */
         .form-actions {
             padding-top: 15px;
             text-align: right;
@@ -190,16 +180,14 @@ include('header.php');
             transition: background-color 0.2s;
         }
         
-        /* Primary Button color (Using the card-green color from your dashboard) */
         .button.primary {
-            background-color: #2ecc71; /* Green */
+            background-color: #2ecc71;
             color: white;
         }
         .button.primary:hover {
             background-color: #27ae60;
         }
         
-        /* Responsive adjustments */
         @media (max-width: 650px) {
             .container {
                 padding: 20px 10px;

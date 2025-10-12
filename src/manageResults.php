@@ -81,11 +81,9 @@ if ($latestElectionResult && $latestElectionResult->num_rows > 0) {
         error_log("SQL Error: " . $conn->error);
         $message = "❌ Database Error: Could not retrieve results. Check your SQL query structure. MySQL Error: " . $conn->error;
     }
+    
+    // CALCULATE TOTAL VOTES CAST (Count rows in 'votes' table) 
 
-
-    // ----------------------------------------------------------------------
-    // --- CALCULATE TOTAL VOTES CAST (Count rows in 'votes' table) ---
-    // ----------------------------------------------------------------------
     $votesQuery = "SELECT COUNT(vote_id) AS total_votes FROM votes";
     $votesResult = $conn->query($votesQuery);
 
@@ -173,7 +171,6 @@ if ($latestElectionResult && $latestElectionResult->num_rows > 0) {
             font-size: 1.05rem;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
-        /* Icon-only variant for compact action buttons */
         .icon-only-btn {
             padding: 12px; 
             width: 56px;
@@ -183,7 +180,6 @@ if ($latestElectionResult && $latestElectionResult->num_rows > 0) {
             justify-content: center;
             border-radius: 12px;
         }
-        /* Remove extra margin when using inline SVG/icons */
         .release-btn i, .retract-btn i { margin-right: 0; }
         .release-btn { background-color: #3498db; } 
         .retract-btn { background-color: #e74c3c; } 
@@ -304,7 +300,6 @@ if ($latestElectionResult && $latestElectionResult->num_rows > 0) {
             <form method="POST">
                 <?php if ($results_released == 1): ?>
                     <button type="submit" name="release_results" value="retract" class="retract-btn icon-only-btn" title="Hide results" aria-label="Hide results">
-                        <!-- Eye-slash SVG (icon-only) -->
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                             <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-5 0-9.27-3.11-11-7a11 11 0 0 1 4.35-5.03"></path>
                             <path d="M1 1l22 22"></path>
@@ -314,7 +309,6 @@ if ($latestElectionResult && $latestElectionResult->num_rows > 0) {
                     </button>
                 <?php else: ?>
                     <button type="submit" name="release_results" value="release" class="release-btn icon-only-btn" title="Release final results" aria-label="Release final results">
-                        <!-- Bullhorn / megaphone SVG (icon-only) -->
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                             <path d="M3 11v2a2 2 0 0 0 2 2h3l6 3V6L8 9H5a2 2 0 0 0-2 2z"></path>
                             <path d="M19 7a4 4 0 0 1 0 10"></path>

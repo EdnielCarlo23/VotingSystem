@@ -11,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $confirm_password = $_POST['confirm_password'] ?? '';
 
+    // checks if the fields are empty
     if (empty($username) || empty($email) || empty($password) || empty($confirm_password)) {
         $message = '<div class="error-message">All fields are required.</div>';
     } elseif ($password !== $confirm_password) {
@@ -19,11 +20,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = '<div class="error-message">Password must be at least 6 characters long.</div>';
     } else {
         
+        // declaring variables for the prepared statements.
         $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
+        // prepared statement
         $stmt = $conn->prepare("INSERT INTO admins (username, email, password) VALUES (?, ?, ?)");
+
+        // passing the variables into the query 
         $stmt->bind_param("sss", $username, $email, $hashed_password);
         
+        // checks if the query is sucessful
         if ($stmt->execute()) {
             $message = '<div class="success-message">✅ Admin account created successfully! You can now login.</div>';
         } else {
@@ -62,7 +68,6 @@ $conn->close();
         }
         h1 { margin-bottom: 1.5rem; font-size: 1.8rem; text-align: center; }
         
-        /* Message Styles */
         .message-box { text-align: center; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 500; }
         .error-message { color: #ff4d4d; }
         .success-message { color: #5cb85c; }

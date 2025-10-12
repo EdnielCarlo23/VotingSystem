@@ -46,12 +46,10 @@
         $stmt->close(); 
     }
 
-// ----------------------------------------------------------------------
-// --- UPDATED FUNCTION 1: Check Results Release Status (Uses 'election' table) ---
-// ----------------------------------------------------------------------
+// Check Results Release Status (Uses 'election' table)
+
     function getResultsReleaseStatus($conn) {
         // Query the 'election' table for the 'results_released' status.
-        // Assuming there is only one active election entry, or we take the first one.
         $query = "SELECT results_released FROM election ORDER BY election_id DESC LIMIT 1";
         $result = $conn->query($query);
         
@@ -64,13 +62,11 @@
         return false;
     }
 
-// ----------------------------------------------------------------------
-// --- FUNCTION 2: Fetch Live Vote Counts from DB (FIXED) ---
-// ----------------------------------------------------------------------
+
+// Fetch Live Vote Counts from DB 
     function getLiveResults($conn) {
         $results = [];
 
-        // CORRECTED Query: Uses the column names confirmed by manageResults.php
         $query = "
             SELECT
                 -- Use 'c.position' from the candidate table for the position name
@@ -93,14 +89,13 @@
         if ($result && $result->num_rows > 0) {
             while ($row = $result->fetch_assoc()) {
                 $position = $row['position_name'];
-                $candidate_name = $row['candidate_name']; // Now using the correct column name
+                $candidate_name = $row['candidate_name']; 
                 $vote_count = $row['vote_count'];
 
                 if (!isset($results[$position])) {
                     // Initialize array for position if not set
                     $results[$position] = [];
                 }
-                
                 // Store candidate name and vote count
                 $results[$position][$candidate_name] = $vote_count;
             }

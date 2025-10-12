@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-// 1. Authentication Check
+// Authentication Check
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
     header('Location: adminLogin.php');
     exit();
@@ -18,12 +18,12 @@ if ($election_id === 0) {
     exit();
 }
 
-// Start Transaction (Good practice)
+// 
 $conn->begin_transaction();
 $deleted_title = '';
 
 try {
-    // 2. Fetch the title FIRST (for success message)
+    // Fetch the title FIRST (for success message)
     $stmt = $conn->prepare("SELECT title FROM election WHERE election_id = ?");
     $stmt->bind_param("i", $election_id);
     $stmt->execute();
@@ -36,7 +36,7 @@ try {
     $deleted_title = $result->fetch_assoc()['title'];
     $stmt->close();
     
-    // 3. DELETE from the database
+    // DELETE from the database
     $stmt = $conn->prepare("DELETE FROM election WHERE election_id = ?");
     $stmt->bind_param("i", $election_id);
     

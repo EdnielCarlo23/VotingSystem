@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-// 1. Authentication Check
+// Authentication Check
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
     header('Location: adminLogin.php');
     exit();
@@ -24,7 +24,7 @@ $conn->begin_transaction();
 $deleted_name = '';
 
 try {
-    // 2. Fetch the picture_path FIRST (Needed to delete the file)
+    // Fetch the picture_path FIRST (Needed to delete the file)
     $stmt = $conn->prepare("SELECT name, picture_path FROM candidate WHERE candidate_id = ?");
     $stmt->bind_param("i", $candidate_id);
     $stmt->execute();
@@ -49,7 +49,6 @@ try {
     $stmt->close();
 
     // Checks if the path is not empty, is a string, and exists on the filesystem.
-    // The strpos check is a basic security measure to ensure you don't delete files outside the intended folder.
     if (!empty($picture_path) && is_string($picture_path) && strpos($picture_path, 'dev/candidate_images/') === 0 && file_exists($picture_path)) {
         if (!unlink($picture_path)) {
              // If file deletion fails, log it but commit the DB change as the critical data is gone.
@@ -57,7 +56,7 @@ try {
         }
     }
     
-    // 4. DELETE associated votes
+    // DELETE associated votes
     $stmt = $conn->prepare("DELETE FROM votes WHERE candidate_id = ?");
     $stmt->bind_param("i", $candidate_id);
     if (!$stmt->execute()) {

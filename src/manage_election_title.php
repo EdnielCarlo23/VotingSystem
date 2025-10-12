@@ -8,6 +8,7 @@ if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== tru
 
 include('header.php');
 include('database.php'); 
+
 // ==========================================================
 // MESSAGE HANDLING
 // ==========================================================
@@ -25,13 +26,13 @@ if (isset($_SESSION['success_message'])) {
 }
 // ==========================================================
 
-
 // ==========================================================
 // Fetch Existing Election Titles for the Table
 // ==========================================================
 $election_titles = [];
 // Assuming your election table is named 'election' and has columns: election_id, title, start_date, end_date
 $query = "SELECT election_id, title, start_date, end_date FROM election ORDER BY start_date DESC";
+
 $result = $conn->query($query);
 
 if ($result) {

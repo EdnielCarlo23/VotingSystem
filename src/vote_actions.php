@@ -11,7 +11,7 @@ if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
     exit();
 }
 
-// NOTE: Re-including database.php here, assuming it contains the $conn object setup.
+// checks if file database.php or any relavant file exist.
 if (!file_exists($database_file)) {
     $_SESSION['error_message'] = "System Error: Missing database connection file.";
     header("Location: BallotPosition.php");
@@ -37,7 +37,7 @@ $conn->begin_transaction();
 $success = true;
 
 try {
-    // 1. Determine all valid positions from the database
+    // Determine all valid positions from the database
     $position_query = "SELECT DISTINCT position FROM candidate";
     $position_result = $conn->query($position_query);
     $valid_positions = [];
@@ -52,7 +52,7 @@ try {
         throw new Exception("No positions found to vote for.");
     }
 
-    // 2. Validate that a vote was received for every position
+    // Validate that a vote was received for every position
     $received_votes = 0;
     $votes_to_insert = [];
 
@@ -72,7 +72,7 @@ try {
 
     // --- LOGIC FOR UPDATING DENORMALIZED VOTE COUNTS ---
     
-    // A. Decrement the old vote counts from the 'candidate' table before deleting records
+    // Decrement the old vote counts from the 'candidate' table before deleting records
     $old_votes_query = "SELECT candidate_id FROM votes WHERE user_id = ?";
     $old_votes_stmt = $conn->prepare($old_votes_query);
     if (!$old_votes_stmt) {
@@ -100,7 +100,7 @@ try {
         $decrement_stmt->close();
     }
     
-    // 3. Delete existing votes for the user from the 'votes' table
+    // Delete existing votes for the user from the 'votes' table
     $delete_sql = "DELETE FROM votes WHERE user_id = ?";
     $delete_stmt = $conn->prepare($delete_sql);
     if (!$delete_stmt) {
@@ -113,7 +113,7 @@ try {
     $delete_stmt->close();
 
 
-    // 4. Insert new votes and Increment Candidate Counts
+    // Insert new votes and Increment Candidate Counts
     $insert_sql = "INSERT INTO votes (user_id, candidate_id) VALUES (?, ?)";
     $insert_stmt = $conn->prepare($insert_sql);
     
@@ -140,13 +140,12 @@ try {
     $insert_stmt->close();
     $increment_stmt->close();
 
-    // 6. Mark User as Voted (Final Step - CORRECTED COLUMN NAME)
-    // The column name is 'voted_status', not 'voted'.
+    // Mark User as Voted )
     $mark_voted_sql = "UPDATE users SET voted_status = 1 WHERE user_id = ?";
     $mark_voted_stmt = $conn->prepare($mark_voted_sql);
     
     if (!$mark_voted_stmt) {
-        // If the statement failed to prepare, throw an exception for better debugging.
+        // If the statement failed to prepare, throw an exception.
         throw new Exception("Database structure error during finalization. Check if 'users' table has a 'voted_status' column. SQL Error: " . $conn->error);
     }
     
@@ -157,14 +156,15 @@ try {
     }
     $mark_voted_stmt->close();
 
-    // 7. Commit the transaction
+    // Commit the transaction
     $conn->commit();
     $_SESSION['success_message'] = "Your ballot has been successfully submitted! Thank you for voting.";
 
 } catch (Exception $e) {
-    // 8. Rollback on any failure
+    // Rollback on any failure
     $conn->rollback();
     $success = false;
+
     // Show a helpful error message to the user
     $_SESSION['error_message'] = "Ballot submission failed due to a system error. Please try again. (Error: " . $e->getMessage() . ")";
 }

@@ -9,9 +9,7 @@ if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== tru
 include('header.php');
 include('database.php'); 
 
-// ==========================================================
-// MESSAGE HANDLING: For displaying success/error from process_electionTitle.php, update_election_title.php, or delete_election_title.php
-// ==========================================================
+// message handling for success and error
 $message = '';
 $message_type = '';
 
@@ -24,12 +22,9 @@ if (isset($_SESSION['success_message'])) {
     $message_type = 'error';
     unset($_SESSION['error_message']);
 }
-// ==========================================================
 
 
-// ==========================================================
-// PHP LOGIC: Fetch Existing Election Titles for the Table
-// ==========================================================
+// Fetch Existing Election Titles
 $election_titles = [];
 // Assuming your election table is named 'election'
 $query = "SELECT election_id, title, start_date, end_date FROM election ORDER BY start_date DESC";
@@ -45,7 +40,6 @@ if ($result) {
     $message_type = 'error';
 }
 
-// Close connection after fetching data
 $conn->close();
 
 ?>
@@ -142,7 +136,6 @@ $conn->close();
         background: #27ae60;
     }
     
-    /* --- Table Styles for Existing Titles --- */
     .titles-table {
         width: 100%;
         border-collapse: collapse;

@@ -1,7 +1,10 @@
 <?php
 require_once 'database.php';
 
+// checks if the form action is set to POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    // Declare variables.
     $firstname = $_POST['first_name'];
     $lastname = $_POST['last_name'];
     $username = $_POST['username'];
@@ -10,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $confirm_password = $_POST['confirm_password'];
     $gender = $_POST['gender'];
     
+    // check if fields or forms are empty and return a warning message to user.
     if (empty($firstname) || empty($lastname) || empty($username) || empty($email) || empty($password) || empty($confirm_password) || empty($gender)) {
         $warning = "Please fill in all fields.";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -17,14 +21,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($password !== $confirm_password) {
         $warning = "Passwords do not match.";
     } else {
+
+        // declaring hashesd pass variable for extra layer of security
         $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
+        // inserting values into users table 
         $sql = "INSERT INTO users (firstname, lastname, username, email, password, gender) VALUES (?, ?, ?, ?, ?, ?)";
         $stmt = $conn->prepare($sql);
         
         $stmt->bind_param("ssssss", $firstname, $lastname, $username, $email, $hashed_password, $gender);
 
         try {
+
+            // checks if the query is successful
             if ($stmt->execute()) {
                 header("Location: index.php");
                 exit();
@@ -60,7 +69,7 @@ $conn->close();
             background: #041d67ff;
             padding: 20px;
             box-sizing: border-box;
-            position: relative; /* Added for toast positioning */
+            position: relative; 
         }
         
         .registration-container {
@@ -242,7 +251,8 @@ $conn->close();
     <div id="toast"></div>
     
     <script>
-
+    
+    // displays error
     <?php if (isset($warning)): ?>
         function showToast(message) {
             var toast = document.getElementById("toast");

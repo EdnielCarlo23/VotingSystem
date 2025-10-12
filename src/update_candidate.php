@@ -1,7 +1,6 @@
 <?php
 session_start();
 
-// Authentication Check
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true || $_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: adminLogin.php');
     exit();
@@ -9,7 +8,7 @@ if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== tru
 
 include('database.php'); 
 
-// 1. Get & Validate Form Data
+// Get & Validate Form Data
 $candidate_id = isset($_POST['candidate_id']) ? intval($_POST['candidate_id']) : 0;
 $candidateName = $conn->real_escape_string($_POST['candidateName']);
 $candidatePosition = $conn->real_escape_string($_POST['candidate-position']);
@@ -25,7 +24,7 @@ if ($candidate_id === 0) {
 $new_picture_path = $old_picture_path;
 $update_picture = false;
 
-// 2. FILE UPLOAD HANDLING (If a new file is uploaded)
+// FILE UPLOAD HANDLING 
 if (isset($_FILES['candidatePicture']) && $_FILES['candidatePicture']['error'] == 0) {
     
     $target_dir = "dev/candidate_images/"; 
@@ -43,7 +42,7 @@ if (isset($_FILES['candidatePicture']) && $_FILES['candidatePicture']['error'] =
     }
 }
 
-// 3. SQL UPDATE QUERY
+// SQL UPDATE QUERY
 if ($update_picture) {
     // Update name, position, AND picture path
     $sql = "UPDATE candidate SET name = ?, position = ?, picture_path = ? WHERE candidate_id = ?";
@@ -58,10 +57,9 @@ if ($update_picture) {
 
 if ($stmt->execute()) {
     
-    // 4. Delete Old Image File (ONLY if a new one was successfully uploaded)
+    // Delete Old Image File 
     if ($update_picture && !empty($old_picture_path) && file_exists($old_picture_path)) {
         if (!unlink($old_picture_path)) {
-            // Log error but proceed, as update is successful
             error_log("Failed to delete old candidate picture file: " . $old_picture_path);
         }
     }

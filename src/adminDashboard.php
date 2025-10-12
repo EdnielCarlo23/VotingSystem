@@ -1,6 +1,5 @@
 <?php 
     session_start(); 
-    // 1. Basic Admin Authentication Check
     if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
         header('Location: adminLogin.php');
         exit();
@@ -90,7 +89,6 @@
             transition: background 0.2s;
             text-decoration: none;
         }
-        .card-green{display:flex; justify-content:center; align-items:center; flex-direction:column;}
         
         .card-blue .card-btn { background: #3498db; }
         .card-purple .card-btn { background: #9b59b6; }
@@ -116,11 +114,10 @@
         <div class="cards">
 
             <div class="card card-green">
-                <div class="card-icon">
-                    <i class="fas fa-users"></i>
-                </div>
+                <div class="card-icon"><i class="fas fa-users"></i></div>
                 <h2><?php echo$total_voters; ?></h2>
-                <p>Registered Voters</p>
+                <p>Total Candidates</p>
+                <a href="manageVoters.php" class="card-btn">Manage</a>
             </div>
 
             <div class="card card-blue">
